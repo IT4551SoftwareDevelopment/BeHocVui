@@ -22,16 +22,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          ref: refs/heads/main
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Prepare site
+      - name: Fetch site files
         run: |
           mkdir _site
-          cp index.html manifest.webmanifest sw.js apple-touch-icon.png icon-192.png icon-512.png CNAME _site/
+          for file in index.html manifest.webmanifest sw.js apple-touch-icon.png icon-192.png icon-512.png CNAME; do
+            curl --fail --location --silent --show-error \
+              "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/${file}" \
+              --output "_site/${file}"
+          done
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
