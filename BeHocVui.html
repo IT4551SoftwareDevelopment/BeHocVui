@@ -1960,11 +1960,11 @@
         try {
           revidApiKey = await revidDecryptStored();
         } catch (err) {
+          console.error("Revid key decrypt/migration failed:", err);
+          revidApiKey = revidDefaultApiKey();
           try {
-            revidApiKey = revidDefaultApiKey();
             await revidEncryptAndStore(revidApiKey);
           } catch (storageErr) {
-            revidApiKey = "";
             console.error("Revid local key initialization failed:", storageErr);
           }
         }
