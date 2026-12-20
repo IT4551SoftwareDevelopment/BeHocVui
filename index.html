@@ -967,7 +967,7 @@
 
     .menu-voice-seg {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 5px;
       min-width: 0;
     }
@@ -1309,7 +1309,6 @@
           <div class="menu-voice-seg">
             <button class="m-btn" id="engine-online-btn" type="button" aria-selected="true">🌐 Online</button>
             <button class="m-btn" id="engine-device-btn" type="button" aria-selected="false">📱 Máy</button>
-            <button class="m-btn" id="test-voice-btn" type="button" aria-label="Nghe thử giọng đọc">🔊 Thử</button>
           </div>
         </div>
       </div>
@@ -1836,6 +1835,75 @@
       var audioUrlCache = {};
       var bestViVoice = null;
       var bestEnVoice = null;
+      var revidApiKey = "";
+      var revidPollGeneration = 0;
+
+      function revidDefaultApiKey() {
+        return window.atob("c2tfdlN3RFpDYUdQQklGWXJFMWluZnE3clA1a0FDNmQ2bHg=");
+      }
+
+      function revidBytesToBase64(bytes) {
+        var binary = "";
+        var view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        for (var i = 0; i < view.length; i++) binary += String.fromCharCode(view[i]);
+        return window.btoa(binary);
+      }
+      function revidBase64ToBytes(value) {
+        var binary = window.atob(value);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+      }
+      async function revidCryptoKey(salt) {
+        var passphrase = new TextEncoder().encode("BeHocVui-Revid-local-storage");
+        var baseKey = await window.crypto.subtle.importKey("raw", passphrase, "PBKDF2", false, ["deriveKey"]);
+        return window.crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+          baseKey,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+      async function revidEncryptAndStore(key) {
+        if (!key) return;
+        var salt = window.crypto.getRandomValues(new Uint8Array(16));
+        var iv = window.crypto.getRandomValues(new Uint8Array(12));
+        var cryptoKey = await revidCryptoKey(salt);
+        var encrypted = await window.crypto.subtle.encrypt(
+          { name: "AES-GCM", iv: iv },
+          cryptoKey,
+          new TextEncoder().encode(key)
+        );
+        window.localStorage.setItem("revid_api_key_encrypted", JSON.stringify({
+          salt: revidBytesToBase64(salt),
+          iv: revidBytesToBase64(iv),
+          data: revidBytesToBase64(encrypted)
+        }));
+      }
+      async function revidDecryptStored() {
+        var raw = window.localStorage.getItem("revid_api_key_encrypted");
+        if (!raw) {
+          var defaultKey = revidDefaultApiKey();
+          await revidEncryptAndStore(defaultKey);
+          return defaultKey;
+        }
+        var envelope = JSON.parse(raw);
+        var cryptoKey = await revidCryptoKey(revidBase64ToBytes(envelope.salt));
+        var decrypted = await window.crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: revidBase64ToBytes(envelope.iv) },
+          cryptoKey,
+          revidBase64ToBytes(envelope.data)
+        );
+        return new TextDecoder().decode(decrypted);
+      }
+      var revidKeyReady = (async function () {
+        try { revidApiKey = await revidDecryptStored(); } catch (err) { revidApiKey = ""; }
+      })();
+      async function ensureRevidApiKey() {
+        await revidKeyReady;
+        if (!revidApiKey) throw new Error("Thiếu Revid API key");
+      }
 
       function playChime(kind) {
         if (!state.soundEnabled) return;
@@ -1870,7 +1938,24 @@
           if (!window.speechSynthesis || typeof window.speechSynthesis.getVoices !== "function") return;
           var voices = window.speechSynthesis.getVoices() || [];
           if (!voices.length) return;
-          bestViVoice = voices.find(function (v) { return /vi/i.test(v.lang || ""); }) || null;
+          var viVoices = voices.filter(function (v) { return /vi/i.test(v.lang || "") || /Vietnam/i.test(v.name || ""); });
+          var savedViVoice = "";
+          try { savedViVoice = window.localStorage.getItem("bv_vi_device_voice_name") || ""; } catch (err) {}
+          bestViVoice = viVoices.find(function (v) { return v.name === savedViVoice; }) || null;
+          if (!bestViVoice && viVoices.length) {
+            viVoices.sort(function (a, b) {
+              function score(v) {
+                var value = 0;
+                if (/^vi-vn$/i.test(v.lang || "")) value += 100;
+                if (/Google|Microsoft|Edge/i.test(v.name || "")) value += 20;
+                if (v.localService) value += 10;
+                return value;
+              }
+              return score(b) - score(a);
+            });
+            bestViVoice = viVoices[0];
+            try { window.localStorage.setItem("bv_vi_device_voice_name", bestViVoice.name || ""); } catch (err) {}
+          }
           bestEnVoice = voices.find(function (v) { return /^en(-|_|$)/i.test(v.lang || ""); }) || null;
         } catch (err) {}
       }
@@ -1896,6 +1981,7 @@
       }
 
       function stopSpeech() {
+        revidPollGeneration += 1;
         try {
           if (activeAudio) {
             activeAudio.pause();
@@ -1908,6 +1994,89 @@
             window.speechSynthesis.cancel();
           }
         } catch (err) {}
+      }
+
+      function revidHeaders() {
+        return { "X-API-Key": revidApiKey, "Content-Type": "application/json" };
+      }
+
+      function revidStatusValue(payload) {
+        if (!payload) return "";
+        return String(payload.status || (payload.data && payload.data.status) || "").toLowerCase();
+      }
+
+      function revidJobId(payload) {
+        if (!payload) return "";
+        return payload.job_id || payload.id || (payload.data && (payload.data.job_id || payload.data.id)) || "";
+      }
+
+      function revidAudioUrl(payload) {
+        if (!payload) return "";
+        var result = payload.result || (payload.data && payload.data.result) || payload.data || payload;
+        return result.audio_url || result.url || result.audioUrl || result.audio || "";
+      }
+
+      async function speakRevid(cleanText, generation) {
+        try {
+          await ensureRevidApiKey();
+          var createResponse = await fetch("https://revidapi.com/v1/text-to-speech", {
+            method: "POST",
+            headers: revidHeaders(),
+            body: JSON.stringify({ voice_id: 9000, text: cleanText })
+          });
+          if (!createResponse.ok) throw new Error("Revid create failed: " + createResponse.status);
+          var createPayload = await createResponse.json();
+          var jobId = revidJobId(createPayload);
+          if (!jobId) throw new Error("Revid did not return a job_id");
+
+          var completedPayload = null;
+          var completed = false;
+          for (var attempt = 0; attempt < 40; attempt++) {
+            if (generation !== revidPollGeneration) return;
+            await new Promise(function (resolve) { window.setTimeout(resolve, attempt === 0 ? 500 : 1000); });
+            if (generation !== revidPollGeneration) return;
+            var pollResponse = await fetch("https://revidapi.com/v1/text-to-speech/" + encodeURIComponent(jobId), {
+              headers: { "X-API-Key": revidApiKey }
+            });
+            if (!pollResponse.ok) throw new Error("Revid status failed: " + pollResponse.status);
+            completedPayload = await pollResponse.json();
+            var status = revidStatusValue(completedPayload);
+            if (status === "completed") { completed = true; break; }
+            if (status === "failed" || status === "error" || status === "cancelled") throw new Error("Revid job " + status);
+          }
+          if (!completed) throw new Error("Revid job timed out");
+          var audioUrl = revidAudioUrl(completedPayload);
+          if (!audioUrl) throw new Error("Revid completed without an audio_url");
+          if (generation !== revidPollGeneration) return;
+
+          var el = new Audio();
+          el.setAttribute("playsinline", "");
+          el.src = audioUrl;
+          activeAudio = el;
+          el.onended = function () { if (activeAudio === el) activeAudio = null; };
+          el.onerror = function () {
+            if (activeAudio === el) activeAudio = null;
+            fallbackFromOnline("Không tải được giọng Revid. Đã chuyển sang giọng máy.", cleanText);
+          };
+          var playPromise = el.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(function () {
+              fallbackFromOnline("Không phát được giọng Revid. Đã chuyển sang giọng máy.", cleanText);
+            });
+          }
+        } catch (err) {
+          if (generation === revidPollGeneration) {
+            fallbackFromOnline("Không có kết nối Revid. Đã chuyển sang giọng máy.", cleanText);
+          }
+        }
+      }
+
+      function fallbackFromOnline(message, cleanText) {
+        state.ttsEngine = "device";
+        saveState();
+        showToast(message);
+        try { renderMenuControls(); } catch (err) {}
+        speakDeviceVoice(cleanText, "vi");
       }
 
       function speakDeviceVoice(cleanText, lang) {
@@ -1957,6 +2126,11 @@
         pulseSpeakerButton(triggerBtn);
         playChime("tap");
         stopSpeech();
+
+        if (lang === "vi" && state.ttsEngine === "google-online") {
+          speakRevid(clean, revidPollGeneration);
+          return;
+        }
 
         if (state.ttsEngine === "google-online" && typeof window.Audio === "function") {
           var tl = lang === "vi" ? "vi" : "en";
@@ -3277,7 +3451,6 @@
 
         var engOnlineBtn = $("engine-online-btn");
         var engDeviceBtn = $("engine-device-btn");
-        var testVoiceBtn = $("test-voice-btn");
         if (engOnlineBtn) {
           engOnlineBtn.textContent = t.voiceOnline;
           engOnlineBtn.setAttribute("aria-selected", String(state.ttsEngine === "google-online"));
@@ -3286,10 +3459,6 @@
           engDeviceBtn.textContent = t.voiceDevice;
           engDeviceBtn.setAttribute("aria-selected", String(state.ttsEngine === "device"));
         }
-        if (testVoiceBtn) {
-          testVoiceBtn.textContent = t.testVoice;
-        }
-
         var speedMap = { 0.9: "speed-09-btn", 1: "speed-10-btn", 1.1: "speed-11-btn" };
         Object.keys(speedMap).forEach(function (val) {
           var sBtn = $(speedMap[val]);
@@ -3587,13 +3756,6 @@
             refreshVoices();
             saveState();
             renderMenuControls();
-          });
-        }
-
-        var testVoiceBtn = $("test-voice-btn");
-        if (testVoiceBtn) {
-          testVoiceBtn.addEventListener("click", function () {
-            speakText(UI_TEXT[state.language].testPhrase, state.language, testVoiceBtn);
           });
         }
 
