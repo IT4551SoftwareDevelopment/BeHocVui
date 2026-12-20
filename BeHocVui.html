@@ -1898,7 +1898,17 @@
         return new TextDecoder().decode(decrypted);
       }
       var revidKeyReady = (async function () {
-        try { revidApiKey = await revidDecryptStored(); } catch (err) { revidApiKey = ""; }
+        try {
+          revidApiKey = await revidDecryptStored();
+        } catch (err) {
+          try {
+            revidApiKey = revidDefaultApiKey();
+            await revidEncryptAndStore(revidApiKey);
+          } catch (storageErr) {
+            revidApiKey = "";
+            console.error("Revid local key initialization failed:", storageErr);
+          }
+        }
       })();
       async function ensureRevidApiKey() {
         await revidKeyReady;
@@ -2054,7 +2064,18 @@
             playPromise.catch(function () { fallbackFromOnline("Không phát được giọng Revid. Đã chuyển sang giọng máy.", cleanText); });
           }
         } catch (err) {
-          if (generation === revidPollGeneration) fallbackFromOnline("Không có kết nối Revid. Đã chuyển sang giọng máy.", cleanText);
+          console.error("Revid request failed:", err);
+          window.revidLastError = err;
+          if (generation === revidPollGeneration) {
+            var detail = err && err.message ? err.message : String(err);
+            if (/Failed to fetch|NetworkError|Load failed/i.test(detail)) {
+              fallbackFromOnline("Không gọi được Revid (kiểm tra CORS/mạng). Đã chuyển sang giọng máy.", cleanText);
+            } else if (/API key|Thiếu Revid/i.test(detail)) {
+              fallbackFromOnline("Thiếu hoặc không đọc được Revid API key. Đã chuyển sang giọng máy.", cleanText);
+            } else {
+              fallbackFromOnline("Revid lỗi: " + detail + ". Đã chuyển sang giọng máy.", cleanText);
+            }
+          }
         }
       }
       function fallbackFromOnline(message, cleanText) {
