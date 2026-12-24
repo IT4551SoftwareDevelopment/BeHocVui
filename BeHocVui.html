@@ -1060,6 +1060,13 @@
       text-overflow: ellipsis;
     }
 
+    .m-btn-record {
+      color: #75678e;
+      font-size: clamp(0.58rem, 1.1vw, 0.68rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
     @media (max-width: 600px) {
       .menu-row-1,
       .menu-row-2 {
@@ -1723,6 +1730,7 @@
         speechSpeed: 1,
         soundEnabled: true,
         stars: 0,
+        records: {},
         answered: false,
         expectedAnswer: "",
         expectedSpeak: "",
@@ -1809,6 +1817,12 @@
           if ([0.9, 1, 1.1].indexOf(Number(parsed.speechSpeed)) !== -1) state.speechSpeed = Number(parsed.speechSpeed);
           if (typeof parsed.soundEnabled === "boolean") state.soundEnabled = parsed.soundEnabled;
           if (typeof parsed.stars === "number" && isFinite(parsed.stars) && parsed.stars >= 0) state.stars = Math.floor(parsed.stars);
+          if (parsed.records && typeof parsed.records === "object") {
+            Object.keys(parsed.records).forEach(function (modeId) {
+              var record = Number(parsed.records[modeId]);
+              if (isFinite(record) && record >= 0) state.records[modeId] = Math.floor(record);
+            });
+          }
           if (!isModeSupported(state.mode, state.topic)) state.mode = "quiz";
         } catch (err) {}
       })();
@@ -1822,7 +1836,8 @@
             ttsEngine: state.ttsEngine,
             speechSpeed: state.speechSpeed,
             soundEnabled: state.soundEnabled,
-            stars: state.stars
+            stars: state.stars,
+            records: state.records
           }));
         } catch (err) {}
       }
@@ -2368,6 +2383,8 @@
 
       function updateScore(delta) {
         state.stars = Math.max(0, state.stars + delta);
+        var record = Number(state.records[state.mode]) || 0;
+        if (state.stars > record) state.records[state.mode] = state.stars;
         var scoreEl = $("score-value");
         if (scoreEl) scoreEl.textContent = String(state.stars);
         saveState();
@@ -2411,6 +2428,7 @@
             btn.classList.add("is-wrong");
             btn.disabled = true;
           }
+          updateScore(-3);
           playChime("try");
           var retry = t.tryAgain[Math.floor(Math.random() * t.tryAgain.length)];
           setFeedback(retry, "try");
@@ -2747,6 +2765,7 @@
               }
             } else {
               tile.classList.add("is-wrong");
+              updateScore(-3);
               setFeedback(UI_TEXT[lang].matchWrong, "try");
               speakText(UI_TEXT[lang].matchWrong, lang);
               playChime("try");
@@ -3571,7 +3590,8 @@
             gb.setAttribute("aria-selected", String(state.mode === gm.id));
             gb.innerHTML =
               '<span class="m-btn-ico">' + gm.icon + '</span>' +
-              '<span class="m-btn-txt">' + (lang === "en" ? gm.en : gm.vi) + '</span>';
+              '<span class="m-btn-txt">' + (lang === "en" ? gm.en : gm.vi) + '</span>' +
+              '<span class="m-btn-record">🏆 ' + (Number(state.records[gm.id]) || 0) + '</span>';
             gb.addEventListener("click", function () {
               if (!enabled) return;
               state.mode = gm.id;
