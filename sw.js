@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "be-vui-hoc-viet-anh-v26";
+var CACHE_NAME = "be-vui-hoc-viet-anh-v40";
 var APP_FILES = [
   "./index.html",
   "./manifest.webmanifest",

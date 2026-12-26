@@ -405,6 +405,184 @@
       object-fit: contain;
     }
 
+    .flappy-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #dff7ff;
+    }
+
+    .flappy-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: manipulation;
+    }
+
+    .flappy-hud {
+      position: absolute;
+      inset: 8px 8px auto 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      color: #33294a;
+      font-weight: 900;
+      font-size: clamp(0.72rem, 2vw, 1rem);
+      text-shadow: 0 1px 0 #fff;
+    }
+
+    .flappy-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.72);
+      text-align: center;
+      padding: 16px;
+    }
+
+    .flappy-overlay button {
+      border: 2px solid #fff;
+      border-radius: 14px;
+      background: #ffd45e;
+      box-shadow: 0 4px 0 #e0af34;
+      padding: 10px 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .puzzle-wrap {
+      position: relative;
+      width: min(100%, 760px);
+      height: 100%;
+      min-height: 220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px;
+    }
+
+    .puzzle-target,
+    .puzzle-piece {
+      position: relative;
+      height: min(34vh, 280px);
+      min-height: 150px;
+      border: 3px dashed #9e91ba;
+      border-radius: 18px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .puzzle-target {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .puzzle-pieces {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+      align-content: center;
+      justify-items: center;
+      height: 100%;
+    }
+
+    .puzzle-piece {
+      width: 100%;
+      height: 50%;
+      min-height: 75px;
+      border-style: solid;
+      border-color: #ffffff;
+      background: #fff4c2;
+      box-shadow: 0 4px 0 #dfc987;
+      display: grid;
+      place-items: center;
+      font-size: clamp(2.2rem, 8vw, 5.5rem);
+      font-weight: 900;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .puzzle-piece.is-dragging {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0.92;
+      transform: scale(1.04);
+    }
+
+    .puzzle-piece.is-placed {
+      cursor: default;
+      background: #dff6df;
+      box-shadow: 0 3px 0 #92cf9f;
+      visibility: hidden;
+    }
+
+    .puzzle-piece-half {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .puzzle-piece-half span {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(5rem, 18vw, 10rem);
+      font-weight: 900;
+      line-height: 1;
+      color: #33294a;
+    }
+
+    .puzzle-piece-half.top span { top: 100%; }
+    .puzzle-piece-half.bottom span { top: 0; }
+
+    .puzzle-half {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .puzzle-half.top { top: 0; }
+    .puzzle-half.bottom { bottom: 0; }
+
+    .puzzle-half span {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(5rem, 18vw, 10rem);
+      font-weight: 900;
+      line-height: 1;
+      color: #33294a;
+    }
+
+    .puzzle-half.top span { top: 100%; }
+    .puzzle-half.bottom span { top: 0; }
+
+    .puzzle-status {
+      grid-column: 1 / 3;
+      grid-row: 2;
+      margin: 0;
+      text-align: center;
+      font-weight: 900;
+    }
+
     .stage-art.is-count-grid {
       display: grid;
       grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
@@ -1487,7 +1665,7 @@
           lblSpeed: "Tốc độ đọc",
           lblScreen: "Màn hình",
           lblTopics: "Chủ đề học",
-          lblGames: "11 Trò chơi",
+          lblGames: "13 Trò chơi",
           voiceOnline: "🌐 Online",
           voiceDevice: "📱 Máy",
           testVoice: "🔊 Thử",
@@ -1515,7 +1693,7 @@
           lblSpeed: "Voice Speed",
           lblScreen: "Screen",
           lblTopics: "Topics",
-          lblGames: "11 Games",
+          lblGames: "13 Games",
           voiceOnline: "🌐 Online",
           voiceDevice: "📱 Device",
           testVoice: "🔊 Test",
@@ -1552,7 +1730,9 @@
         { id: "add", vi: "Cộng vui", en: "Add", icon: "➕" },
         { id: "subtract", vi: "Trừ vui", en: "Subtract", icon: "➖" },
         { id: "shadow", vi: "Tìm bóng", en: "Shadow", icon: "🌑" },
-        { id: "odd", vi: "Khác biệt", en: "Odd One", icon: "🔍" }
+        { id: "odd", vi: "Khác biệt", en: "Odd One", icon: "🔍" },
+        { id: "flappy", vi: "Du thuyền", en: "Ship Flight", icon: "⛵" },
+        { id: "puzzle", vi: "Ghép hình", en: "Puzzle", icon: "🧩" }
       ];
 
       var NUMBERS_DATA = [
@@ -1708,6 +1888,12 @@
         if ((modeId === "add" || modeId === "subtract") && topicId !== "numbers") {
           return false;
         }
+        if (modeId === "flappy" && topicId !== "numbers" && topicId !== "letters") {
+          return false;
+        }
+        if (modeId === "puzzle" && topicId !== "numbers" && topicId !== "letters") {
+          return false;
+        }
         if (topicId === "colors" && (modeId === "sequence" || modeId === "order")) {
           return false;
         }
@@ -1738,7 +1924,8 @@
         promptSpeech: { text: "", lang: "vi" },
         matchOpen: null,
         matchDone: 0,
-        recentAnswers: []
+        recentAnswers: [],
+        flappyCleanup: null
       };
 
       function normalizeAnswerKey(val) {
@@ -2015,6 +2202,55 @@
             osc.stop(now + idx * 0.08 + 0.26);
           });
         } catch (err) {}
+      }
+
+      var flappyMusicTimer = null;
+      var flappyMusicStep = 0;
+      var flappyMusicWanted = false;
+
+      function playFlappyMusicNote(freq, duration, volume) {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+            audioCtx.resume().catch(function () {});
+          }
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume || 0.025, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        } catch (err) {}
+      }
+
+      function startFlappyMusic() {
+        flappyMusicWanted = true;
+        if (!state.soundEnabled || flappyMusicTimer) return;
+        var melody = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
+        function tick() {
+          var freq = melody[flappyMusicStep % melody.length];
+          playFlappyMusicNote(freq, 0.28, 0.018);
+          if (flappyMusicStep % 4 === 0) playFlappyMusicNote(freq / 2, 0.34, 0.012);
+          flappyMusicStep += 1;
+        }
+        tick();
+        flappyMusicTimer = window.setInterval(tick, 420);
+      }
+
+      function stopFlappyMusic(resetWanted) {
+        if (resetWanted) flappyMusicWanted = false;
+        if (flappyMusicTimer) {
+          window.clearInterval(flappyMusicTimer);
+          flappyMusicTimer = null;
+        }
       }
 
       function refreshVoices() {
@@ -2437,6 +2673,10 @@
       }
 
       function clearStageContainers() {
+        if (typeof state.flappyCleanup === "function") {
+          state.flappyCleanup();
+          state.flappyCleanup = null;
+        }
         var stage = $("game-stage");
         var visualBox = $("visual-box");
         var stageArt = $("stage-art");
@@ -2525,6 +2765,316 @@
           handleAnswer(btn, opts.value, opts.correctValue, opts.speakOnWin, opts.customWinText);
         });
         return btn;
+      }
+
+      /* --- Mode 12: Ship Flight (Du thuyền) --- */
+      function runFlappy(lang, topic) {
+        var stageArt = $("stage-art");
+        var choicesGrid = $("choices-grid");
+        if (!stageArt) return;
+
+        choicesGrid.hidden = true;
+        stageArt.className = "stage-art";
+        stageArt.innerHTML =
+          '<div class="flappy-wrap"><canvas></canvas>' +
+          '<div class="flappy-hud"><span id="flappy-mission">Mission</span><span id="flappy-time">60s</span></div>' +
+          '<div class="flappy-overlay" id="flappy-overlay"><div><p id="flappy-overlay-text"></p><button id="flappy-start" type="button"></button></div></div></div>';
+
+        var wrap = stageArt.querySelector(".flappy-wrap");
+        var canvas = wrap.querySelector("canvas");
+        var ctx = canvas.getContext("2d");
+        var overlay = $("flappy-overlay");
+        var startBtn = $("flappy-start");
+        var missionEl = $("flappy-mission");
+        var timeEl = $("flappy-time");
+        var pool = topic === "numbers"
+          ? NUMBERS_DATA.map(function (n) { return { symbol: n.symbol, speech: lang === "en" ? n.en.name : n.vi.name }; })
+          : getLetters(lang).map(function (l) { return { symbol: l.symbol, speech: letterSpeech(l, lang) }; });
+
+        var missions = shuffle(pool.slice()).slice(0, Math.min(pool.length, 6));
+        var missionIndex = 0;
+        var missionProgress = 0;
+        var missionGoal = 3;
+        var started = false;
+        var ended = false;
+        var startTime = 0;
+        var raf = 0;
+        var lastSpawn = 0;
+        var ships = [];
+        var player = { x: 90, y: 180, vy: 0 };
+        var w = 900;
+        var h = 440;
+
+        function setMissionText() {
+          var target = missions[missionIndex] || missions[0];
+          missionEl.textContent = (lang === "en" ? "Mission" : "Nhiệm vụ") + ": " + target.symbol +
+            " (" + missionProgress + "/" + missionGoal + ")";
+          if (lang === "en") {
+            setPrompt("Find " + target.symbol, lang);
+          } else if (topic === "numbers") {
+            setPrompt("Tìm số " + target.symbol, lang);
+          } else {
+            setPrompt("Tìm chữ " + target.symbol, lang);
+          }
+          state.expectedAnswer = target.symbol;
+          state.answerSpeak = target.speech;
+          speakText(target.speech, lang);
+        }
+
+        function resizeCanvas() {
+          var rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          canvas.width = Math.max(320, Math.floor(rect.width * (window.devicePixelRatio || 1)));
+          canvas.height = Math.max(220, Math.floor(rect.height * (window.devicePixelRatio || 1)));
+          ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+          player.x = w * 0.16;
+          if (!player.y) player.y = h * 0.5;
+        }
+
+        function spawnShips(now) {
+          if (now - lastSpawn < 2400) return;
+          lastSpawn = now;
+          var target = missions[missionIndex] || missions[0];
+          var options = [target.symbol];
+          while (options.length < 2) {
+            var candidate = pool[Math.floor(Math.random() * pool.length)].symbol;
+            if (options.indexOf(candidate) === -1) options.push(candidate);
+          }
+          options = shuffle(options);
+          var laneHeight = h / 2;
+          options.forEach(function (symbol, i) {
+            ships.push({ x: w, y: laneHeight * (i + 0.5), symbol: symbol, hit: false });
+          });
+        }
+
+        function drawShip(ship) {
+          ctx.save();
+          ctx.translate(ship.x, ship.y);
+
+          var flame = ctx.createLinearGradient(-58, 0, -30, 0);
+          flame.addColorStop(0, "rgba(255,255,255,0)");
+          flame.addColorStop(0.35, "#fff59d");
+          flame.addColorStop(1, "#ff7a45");
+          ctx.fillStyle = flame;
+          ctx.beginPath();
+          ctx.moveTo(-31, -10);
+          ctx.quadraticCurveTo(-58, 0, -31, 10);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#586d8f";
+          ctx.beginPath();
+          ctx.moveTo(-24, -13);
+          ctx.lineTo(-36, -31);
+          ctx.lineTo(-8, -17);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-24, 13);
+          ctx.lineTo(-36, 31);
+          ctx.lineTo(-8, 17);
+          ctx.closePath();
+          ctx.fill();
+
+          var hull = ctx.createLinearGradient(-28, -20, 42, 20);
+          hull.addColorStop(0, "#eef6ff");
+          hull.addColorStop(0.58, "#afc7df");
+          hull.addColorStop(1, "#6683a7");
+          ctx.fillStyle = hull;
+          ctx.beginPath();
+          ctx.moveTo(-30, -17);
+          ctx.quadraticCurveTo(-38, 0, -30, 17);
+          ctx.lineTo(22, 17);
+          ctx.quadraticCurveTo(45, 12, 52, 0);
+          ctx.quadraticCurveTo(45, -12, 22, -17);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#405977";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = "#34546f";
+          ctx.beginPath();
+          ctx.moveTo(10, -14);
+          ctx.quadraticCurveTo(34, -10, 43, 0);
+          ctx.quadraticCurveTo(34, 10, 10, 14);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#79d8ff";
+          ctx.beginPath();
+          ctx.ellipse(18, 0, 13, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#dff8ff";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          ctx.ellipse(-1, -10, 12, 3, -0.12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = "#405977";
+          ctx.beginPath();
+          ctx.arc(-18, 0, 3, 0, Math.PI * 2);
+          ctx.arc(-6, 0, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#fff7a8";
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(2, -18, 32, 36, 8);
+          } else {
+            ctx.moveTo(10, -18);
+            ctx.lineTo(26, -18);
+            ctx.quadraticCurveTo(34, -18, 34, -10);
+            ctx.lineTo(34, 10);
+            ctx.quadraticCurveTo(34, 18, 26, 18);
+            ctx.lineTo(10, 18);
+            ctx.quadraticCurveTo(2, 18, 2, 10);
+            ctx.lineTo(2, -10);
+            ctx.quadraticCurveTo(2, -18, 10, -18);
+            ctx.closePath();
+          }
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = "#111827";
+          ctx.font = "900 28px Arial";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.shadowColor = "rgba(255,255,255,0.95)";
+          ctx.shadowBlur = 3;
+          ctx.fillText(ship.symbol, 18, 0);
+          ctx.shadowBlur = 0;
+          ctx.restore();
+        }
+
+        function drawPlayer() {
+          ctx.save();
+          ctx.translate(player.x, player.y);
+          ctx.scale(0.92, 0.92);
+          ctx.fillStyle = "#ffd45e";
+          ctx.beginPath();
+          ctx.moveTo(-30, -9);
+          ctx.quadraticCurveTo(-55, 0, -30, 9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#eef6ff";
+          ctx.beginPath();
+          ctx.moveTo(-28, -16);
+          ctx.quadraticCurveTo(-38, 0, -28, 16);
+          ctx.lineTo(22, 16);
+          ctx.quadraticCurveTo(45, 10, 52, 0);
+          ctx.quadraticCurveTo(45, -10, 22, -16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#79d8ff";
+          ctx.beginPath();
+          ctx.ellipse(18, 0, 13, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#405977";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function finish() {
+          ended = true;
+          stopFlappyMusic(true);
+          cancelAnimationFrame(raf);
+          overlay.hidden = false;
+          overlay.innerHTML =
+            '<div><p>' + (lang === "en" ? "Time up!" : "Hết 60 giây!") +
+            '<br>' + (lang === "en" ? "Missions completed:" : "Nhiệm vụ hoàn thành:") + ' ' + missionIndex + '</p>' +
+            '<button id="flappy-restart" type="button">' + (lang === "en" ? "Play again" : "Chơi lại") + '</button></div>';
+          $("flappy-restart").addEventListener("click", function () { renderRound(); });
+        }
+
+        function completeMission() {
+          missionProgress = 0;
+          missionIndex += 1;
+          if (missionIndex >= missions.length) missionIndex = 0;
+          setMissionText();
+        }
+
+        function loop(timestamp) {
+          if (!started || ended) return;
+          var elapsed = (timestamp - startTime) / 1000;
+          var remaining = Math.max(0, 60 - elapsed);
+          timeEl.textContent = Math.ceil(remaining) + "s";
+          if (remaining <= 0) { finish(); return; }
+
+          player.vy += 0.28;
+          player.y += player.vy;
+          if (player.y < 24) { player.y = 24; player.vy = 0; }
+          if (player.y > h - 30) { player.y = h - 30; player.vy = 0; }
+
+          spawnShips(timestamp);
+          ships.forEach(function (ship) { ship.x -= 1.7; });
+
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = "#dff7ff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#78c7ef";
+          ctx.fillRect(0, h - 18, w, 18);
+          ships.forEach(drawShip);
+          drawPlayer();
+
+          ships.forEach(function (ship) {
+            if (ship.hit) return;
+            var dx = player.x - ship.x;
+            var dy = player.y - ship.y;
+            if (Math.abs(dx) < 58 && Math.abs(dy) < 42) {
+              ship.hit = true;
+              var target = missions[missionIndex] || missions[0];
+              if (ship.symbol === target.symbol) {
+                missionProgress += 1;
+                updateScore(1);
+                playChime("good");
+                if (missionProgress >= missionGoal) completeMission();
+                else setMissionText();
+              } else {
+                updateScore(-3);
+                playChime("try");
+              }
+            }
+          });
+          ships = ships.filter(function (ship) { return ship.x > -70 && !ship.hit; });
+          raf = requestAnimationFrame(loop);
+        }
+
+        function boost() {
+          if (!started || ended) return;
+          player.vy = -7;
+        }
+
+        canvas.addEventListener("pointerdown", boost);
+        startBtn.textContent = lang === "en" ? "Start 60-second flight" : "Bắt đầu bay 60 giây";
+        $("flappy-overlay-text").textContent = lang === "en"
+          ? "Collect the 3 ships named by the speaker!"
+          : "Chọn 3 starship đúng với số/chữ loa đọc!";
+        startBtn.addEventListener("click", function () {
+          overlay.hidden = true;
+          started = true;
+          startTime = performance.now();
+          resizeCanvas();
+          setMissionText();
+          startFlappyMusic();
+          raf = requestAnimationFrame(loop);
+        });
+
+        resizeCanvas();
+        setMissionText();
+        window.addEventListener("resize", resizeCanvas);
+        state.flappyCleanup = function () {
+          stopFlappyMusic(true);
+          cancelAnimationFrame(raf);
+          window.removeEventListener("resize", resizeCanvas);
+        };
       }
 
       /* --- Mode 1: Quiz (Trắc nghiệm) --- */
@@ -3414,6 +3964,122 @@
         });
       }
 
+      /* --- Mode 13: 2-piece Puzzle (Ghép 2 mảnh) --- */
+      function runPuzzle(lang, topic) {
+        var stageArt = $("stage-art");
+        var choicesGrid = $("choices-grid");
+        if (!stageArt) return;
+
+        choicesGrid.hidden = true;
+        stageArt.className = "stage-art";
+        var pool = topic === "numbers"
+          ? NUMBERS_DATA
+          : getLetters(lang);
+        var target = pickTargetWithCooldown(pool, function (item) {
+          return topic === "numbers" ? item.symbol : item.symbol;
+        });
+        var symbol = topic === "numbers" ? target.symbol : target.symbol;
+        var pieces = [symbol, symbol];
+
+        setPrompt(lang === "en" ? "Drag the 2 pieces to complete " + symbol : "Kéo 2 mảnh ghép để tạo " +
+          (topic === "numbers" ? "số " : "chữ ") + symbol, lang);
+        state.expectedAnswer = symbol;
+        state.answerSpeak = symbol;
+        speakText(state.promptSpeech.text, state.promptSpeech.lang);
+
+        stageArt.innerHTML =
+          '<div class="puzzle-wrap">' +
+            '<div class="puzzle-target" data-answer="' + symbol + '">' +
+              '<div class="puzzle-half top" data-slot="top"></div>' +
+              '<div class="puzzle-half bottom" data-slot="bottom"></div>' +
+            '</div>' +
+            '<div class="puzzle-pieces"></div>' +
+            '<p class="puzzle-status"></p>' +
+          '</div>';
+
+        var wrap = stageArt.querySelector(".puzzle-wrap");
+        var targetEl = wrap.querySelector(".puzzle-target");
+        var piecesEl = wrap.querySelector(".puzzle-pieces");
+        var statusEl = wrap.querySelector(".puzzle-status");
+        var placedCount = 0;
+        var placed = {};
+
+        pieces.forEach(function (pieceSymbol, index) {
+          var piece = document.createElement("button");
+          piece.type = "button";
+          piece.className = "puzzle-piece";
+          var half = index === 0 ? "top" : "bottom";
+          piece.innerHTML = '<span class="puzzle-piece-half ' + half + '"><span>' +
+            pieceSymbol + '</span></span>';
+          piece.dataset.piece = pieceSymbol;
+          piece.dataset.slot = String(index);
+          piecesEl.appendChild(piece);
+
+          var startPoint = null;
+          var origin = null;
+
+          function pointerDown(e) {
+            if (piece.classList.contains("is-placed")) return;
+            e.preventDefault();
+            piece.setPointerCapture(e.pointerId);
+            startPoint = { x: e.clientX, y: e.clientY };
+            origin = piece.getBoundingClientRect();
+            piece.classList.add("is-dragging");
+            piece.style.left = origin.left + "px";
+            piece.style.top = origin.top + "px";
+            piece.style.width = origin.width + "px";
+            piece.style.height = origin.height + "px";
+          }
+
+          function pointerMove(e) {
+            if (!piece.classList.contains("is-dragging")) return;
+            piece.style.left = (origin.left + e.clientX - startPoint.x) + "px";
+            piece.style.top = (origin.top + e.clientY - startPoint.y) + "px";
+          }
+
+          function pointerUp(e) {
+            if (!piece.classList.contains("is-dragging")) return;
+            piece.classList.remove("is-dragging");
+            piece.style.removeProperty("left");
+            piece.style.removeProperty("top");
+            piece.style.removeProperty("width");
+            piece.style.removeProperty("height");
+            var rect = targetEl.getBoundingClientRect();
+            var inside = e.clientX >= rect.left && e.clientX <= rect.right &&
+              e.clientY >= rect.top && e.clientY <= rect.bottom;
+
+            if (inside) {
+              if (pieceSymbol === symbol && !placed[piece.dataset.slot]) {
+                placed[piece.dataset.slot] = true;
+                placedCount += 1;
+                piece.classList.add("is-placed");
+                piece.disabled = true;
+                var targetSlot = targetEl.querySelector('[data-slot="' + (index === 0 ? "top" : "bottom") + '"]');
+                if (targetSlot) targetSlot.innerHTML = '<span>' + pieceSymbol + '</span>';
+                statusEl.textContent = placedCount >= 2
+                  ? (lang === "en" ? "Puzzle complete!" : "Ghép hình hoàn thành!")
+                  : (lang === "en" ? "One piece placed!" : "Đã ghép đúng 1 mảnh!");
+                if (placedCount >= 2) {
+                  updateScore(1);
+                  playChime("good");
+                  var nextBtn = $("next-round-btn");
+                  if (nextBtn) nextBtn.hidden = false;
+                }
+              } else {
+                updateScore(-3);
+                playChime("try");
+                statusEl.textContent = lang === "en" ? "Try another piece!" : "Hãy thử mảnh khác!";
+              }
+            }
+          }
+
+          piece.addEventListener("pointerdown", pointerDown);
+          piece.addEventListener("pointermove", pointerMove);
+          piece.addEventListener("pointerup", pointerUp);
+          piece.addEventListener("pointercancel", pointerUp);
+        });
+      }
+
       function renderRound() {
         try {
           clearStageContainers();
@@ -3428,6 +4094,12 @@
           switch (state.mode) {
             case "count":
               runCount(lang, topic);
+              break;
+            case "flappy":
+              runFlappy(lang, topic);
+              break;
+            case "puzzle":
+              runPuzzle(lang, topic);
               break;
             case "match":
               runMatch(lang, topic);
@@ -3767,7 +4439,12 @@
             state.soundEnabled = !state.soundEnabled;
             saveState();
             syncStaticLabels();
-            if (state.soundEnabled) playChime("tap");
+            if (state.soundEnabled) {
+              playChime("tap");
+              if (flappyMusicWanted) startFlappyMusic();
+            } else {
+              stopFlappyMusic(false);
+            }
           });
         }
 
